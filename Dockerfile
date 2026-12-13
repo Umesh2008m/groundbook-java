@@ -15,7 +15,13 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /build/target/app.jar app.jar
 COPY seed seed
+
+# the bookings live in /data, a volume, so they survive a restart of the container
+RUN mkdir /data
+ENV DATABASE_URL=jdbc:h2:file:/data/groundbook
+VOLUME /data
+
 # a server inside a container must listen on every interface, or the gate tablet cannot reach it
-ENV SERVER_ADDRESS=0.0.0.0
+ENV HOST=0.0.0.0
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -1,0 +1,13 @@
+# Not needed inside the image: the build copies only .mvn, mvnw, pom.xml, src/main and seed.
+.git
+.git/**
+**/.git
+src/test
+src/test/**
+target
+target/**
+data
+data/**
+**/*.mv.db
+**/*.trace.db
+.env
