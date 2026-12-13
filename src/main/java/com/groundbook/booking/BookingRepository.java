@@ -15,18 +15,26 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class BookingRepository {
 
-    /** One booking, with its ground's code and its event type's code and buffers (its shadow comes from them). */
+    /**
+     * One booking, with its ground's code and its event type's code and buffers (its shadow comes from them), and how
+     * long a request holds the ground.
+     */
     public record Row(long id, String ground, String event, Instant from, Instant to, String state, int setupMinutes,
-                      int teardownMinutes) {
+                      int teardownMinutes, Instant holdUntil) {
 
         public String bookingId() {
             return BookingIds.format(id);
+        }
+
+        /** Live bookings hold the ground - confirmed ones, and requested ones whose hold has not lapsed. */
+        public boolean live(Instant now) {
+            return "confirmed".equals(state) || "requested".equals(state) && now.isBefore(holdUntil);
         }
     }
 
     private static final String SELECT = """
             SELECT b.id, g.code AS ground, t.code AS event, b.from_at AS "from", b.to_at AS "to", b.state,
-                   t.setup_minutes, t.teardown_minutes
+                   t.setup_minutes, t.teardown_minutes, b.hold_until
             FROM bookings b JOIN grounds g ON g.id = b.ground_id JOIN event_types t ON t.id = b.event_type_id
             WHERE b.venue_id = ?""";
 
